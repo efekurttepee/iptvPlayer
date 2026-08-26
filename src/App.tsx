@@ -30,7 +30,9 @@ import { SettingsModal } from './components/SettingsModal';
 import { SearchModal } from './components/SearchModal';
 import { WatchHistoryView } from './components/WatchHistoryView';
 import { UpdateNotification } from './components/UpdateNotification';
-import { MessageSquare, Download, X, AlertCircle } from 'lucide-react';
+import { ChangelogModal } from './components/ChangelogModal';
+import { APP_VERSION } from './data/changelog';
+import { MessageSquare, Download, X, AlertCircle, Sparkles, Rocket } from 'lucide-react';
 
 export const App: React.FC = () => {
   // App State
@@ -63,6 +65,7 @@ export const App: React.FC = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isDownloadsOpen, setIsDownloadsOpen] = useState(false);
+  const [isChangelogOpen, setIsChangelogOpen] = useState(false);
 
   // Loading & Error states
   const [isLoading, setIsLoading] = useState(false);
@@ -118,6 +121,12 @@ export const App: React.FC = () => {
       StorageService.purgeOrphanedResumeRecords();
       refreshRecentWatches();
 
+      // Otomatik Changelog Popup Kontrolü (Her güncellemede 1 kez)
+      const lastSeenChangelogVer = StorageService.getLastSeenChangelogVersion();
+      if (lastSeenChangelogVer !== APP_VERSION) {
+        setIsChangelogOpen(true);
+      }
+
       const saved = StorageService.getActiveCredential();
       if (saved && saved.id !== 'demo_account') {
         setActivePlaylist(saved);
@@ -132,6 +141,11 @@ export const App: React.FC = () => {
 
     bootApp();
   }, [loadPlaylistData, refreshRecentWatches]);
+
+  const handleCloseChangelog = () => {
+    StorageService.setLastSeenChangelogVersion(APP_VERSION);
+    setIsChangelogOpen(false);
+  };
 
   // Change Playlist
   const handleSelectPlaylist = (cred: XtreamCredentials) => {
@@ -305,6 +319,7 @@ export const App: React.FC = () => {
                   StorageService.removeResumePosition(id);
                   refreshRecentWatches();
                 }}
+                onOpenChangelog={() => setIsChangelogOpen(true)}
               />
             )}
 
@@ -402,6 +417,7 @@ export const App: React.FC = () => {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         onClearHistory={refreshRecentWatches}
+        onOpenChangelog={() => setIsChangelogOpen(true)}
       />
 
       <SearchModal
@@ -433,8 +449,28 @@ export const App: React.FC = () => {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 rounded-xl bg-white/[0.04] border border-white/10 text-center">
-              <p className="text-xs text-gray-300">Yeni bir duyuru veya bildirim bulunmuyor.</p>
+            <div className="space-y-3">
+              <div className="p-3.5 rounded-xl bg-gradient-to-r from-blue-500/10 via-indigo-500/10 to-transparent border border-blue-500/20 flex items-start space-x-3 text-left">
+                <Rocket className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="text-xs font-bold text-white">v{APP_VERSION} Güncellemesi</h4>
+                    <span className="text-[10px] bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded border border-blue-500/30 font-semibold">Yeni</span>
+                  </div>
+                  <p className="text-xs text-gray-300 mt-1">
+                    Akıllı afiş bulucu, optimize edilmiş dizi izleme geçmişi ve performans geliştirmeleri yayında.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setIsNotificationsOpen(false);
+                      setIsChangelogOpen(true);
+                    }}
+                    className="mt-2.5 px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition-all flex items-center space-x-1 cursor-pointer"
+                  >
+                    <span>Yenilikleri İncele</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -462,6 +498,12 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Changelog Sürüm Yenilikleri Popup Modal */}
+      <ChangelogModal
+        isOpen={isChangelogOpen}
+        onClose={handleCloseChangelog}
+      />
 
     </div>
   );

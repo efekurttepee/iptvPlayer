@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   ArrowRight
 } from 'lucide-react';
+import { APP_VERSION } from '../data/changelog';
 
 interface UpdateData {
   version: string;
@@ -57,7 +58,7 @@ export const UpdateNotification: React.FC = () => {
     // Listen for up-to-date notification (Every launch or check)
     const unsubNotAvailable = electronUpdater.onNotAvailable((data: any) => {
       setUpToDateInfo({
-        version: data.version || '1.0.4',
+        version: data.version || APP_VERSION,
         message: data.message || 'Sürümünüz güncel.',
       });
 

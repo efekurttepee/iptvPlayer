@@ -13,6 +13,7 @@ import {
   X
 } from 'lucide-react';
 import { ResumeRecord, UserInfo, ViewMode, XtreamCredentials } from '../types';
+import { APP_VERSION } from '../data/changelog';
 
 interface DashboardProps {
   onNavigate: (view: ViewMode) => void;
@@ -21,6 +22,7 @@ interface DashboardProps {
   recentWatches: ResumeRecord[];
   onResumeItem: (item: ResumeRecord) => void;
   onDismissRecent?: (id: string) => void;
+  onOpenChangelog?: () => void;
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({
@@ -30,6 +32,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   recentWatches,
   onResumeItem,
   onDismissRecent,
+  onOpenChangelog,
 }) => {
   // Format expiration date
   const formatExpDate = () => {
@@ -189,9 +192,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </div>
 
-        <div className="text-gray-400 font-medium tracking-wider">
-          v 1.0.4
-        </div>
+        <button
+          onClick={onOpenChangelog}
+          className="text-gray-400 hover:text-white font-semibold tracking-wider text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 transition-all flex items-center space-x-1 cursor-pointer"
+          title="Yenilikleri görüntüle"
+        >
+          <Sparkles className="w-3 h-3 text-blue-400" />
+          <span>v{APP_VERSION}</span>
+        </button>
       </footer>
     </div>
   );

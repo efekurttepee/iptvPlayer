@@ -120,7 +120,7 @@ export interface SeriesItem {
   genre: string;
   releaseDate: string;
   last_modified: string;
-  rating: string;
+  rating: string | number;
   rating_5based: number;
   backdrop_path: string[];
   youtube_trailer: string;
@@ -133,6 +133,8 @@ export interface EpisodeInfo {
   episode_num: number | string;
   title: string;
   container_extension: string;
+  season?: number | string;
+  direct_source?: string;
   info: {
     name?: string;
     duration_secs?: number;
@@ -192,11 +194,13 @@ export interface ResumeRecord {
   seasonNum?: number | string;
   episodeNum?: number | string;
   cover?: string;
+  poster?: string;
   extension?: string;
   currentTime: number;
   duration: number;
   percentage: number;
   updatedAt: number;
+  lastWatched?: number;
 }
 
 export type ViewMode = 
@@ -218,6 +222,8 @@ export interface ActivePlayingItem {
   type: 'live' | 'movie' | 'episode';
   url: string;
   cover?: string;
+  poster?: string;
+  direct_source?: string;
   extension?: string;
   seriesId?: number | string;
   seasonNum?: number | string;

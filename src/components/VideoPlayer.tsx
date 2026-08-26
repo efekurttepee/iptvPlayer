@@ -212,7 +212,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         id: item.id,
         title: item.title,
         subTitle: item.subTitle,
-        type: item.type,
+        type: item.type as ('movie' | 'episode'),
         currentTime,
         duration,
         percentage: Math.min(100, Math.round((currentTime / duration) * 100)),

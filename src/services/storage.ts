@@ -6,6 +6,7 @@ const STORAGE_KEYS = {
   RESUME_HISTORY: 'iptv_resume_playback_history',
   FAVORITES: 'iptv_favorites',
   SETTINGS: 'iptv_settings',
+  LAST_SEEN_CHANGELOG_VERSION: 'iptv_last_seen_changelog_ver',
 };
 
 export interface AppSettings {
@@ -205,7 +206,7 @@ export const StorageService = {
     const activeId = this.getActiveCredentialId();
     if (!activeId) return [];
     const all = this.getAllResumeRecords();
-    const sorted = Object.values(all)
+    const sorted = (Object.values(all) as ResumeRecord[])
       .filter(r => r.currentTime > 5 && r.accountId === activeId)
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
@@ -342,6 +343,24 @@ export const StorageService = {
       getElectronDb()?.set('global_volume', payload);
     } catch (e) {
       console.warn('Failed to save volume:', e);
+    }
+  },
+
+  // Changelog & Sürüm Notları Takibi
+  getLastSeenChangelogVersion(): string | null {
+    try {
+      return localStorage.getItem(STORAGE_KEYS.LAST_SEEN_CHANGELOG_VERSION);
+    } catch {
+      return null;
+    }
+  },
+
+  setLastSeenChangelogVersion(version: string): void {
+    try {
+      localStorage.setItem(STORAGE_KEYS.LAST_SEEN_CHANGELOG_VERSION, version);
+      getElectronDb()?.set('lastSeenChangelogVersion', version);
+    } catch (e) {
+      console.warn('Failed to save last seen changelog version:', e);
     }
   }
 };

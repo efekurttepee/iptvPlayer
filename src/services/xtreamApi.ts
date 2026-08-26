@@ -314,8 +314,9 @@ export class XtreamApiClient {
       const seasonsSet = new Set<number>();
       
       episodes.forEach(ep => {
-        const s = String(ep.season || 1);
-        seasonsSet.add(ep.season || 1);
+        const sNum = Number(ep.season) || 1;
+        const s = String(sNum);
+        seasonsSet.add(sNum);
         if (!episodesBySeason[s]) episodesBySeason[s] = [];
         episodesBySeason[s].push(ep);
       });
@@ -338,7 +339,7 @@ export class XtreamApiClient {
           plot: seriesItem?.plot || '',
           genre: seriesItem?.genre || '',
           releaseDate: seriesItem?.releaseDate || '',
-          rating: seriesItem?.rating || '4.5',
+          rating: String(seriesItem?.rating || '4.5'),
           rating_5based: 4.5,
           episode_run_time: '45',
           backdrop_path: [],

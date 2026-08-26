@@ -9,21 +9,26 @@ import {
   Shield,
   RotateCcw,
   Check,
-  X
+  X,
+  FileText,
+  Rocket
 } from 'lucide-react';
 import { AppSettings, StorageService } from '../services/storage';
 import { clearLocalPosterCache } from '../services/localPosterCache';
+import { APP_VERSION } from '../data/changelog';
 
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   onClearHistory?: () => void;
+  onOpenChangelog?: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose,
   onClearHistory,
+  onOpenChangelog,
 }) => {
   const [settings, setSettings] = useState<AppSettings>(() => StorageService.getSettings());
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -38,7 +43,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const updater = (window as any).electronAPI?.updater;
     if (!updater) {
       setIsCheckingUpdate(false);
-      setUpdateStatusMsg('Sürümünüz güncel (v1.0.4).');
+      setUpdateStatusMsg(`Sürümünüz güncel (v${APP_VERSION}).`);
       setTimeout(() => setUpdateStatusMsg(null), 3000);
       return;
     }
@@ -209,38 +214,58 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </p>
           </div>
 
-          {/* Uygulama Güncelleme Denetimi */}
-          <div className="bg-[#181c25] p-4 rounded-xl border border-[#272c3b] flex items-center justify-between">
-            <div>
-              <div className="flex items-center space-x-2">
-                <span className="text-xs font-bold text-white block">Uygulama Sürümü</span>
-                <span className="text-[10px] bg-white/10 text-gray-300 px-2 py-0.5 rounded border border-white/10 font-bold">
-                  v1.0.4
+          {/* Uygulama Sürümü & Sürüm Notları & Güncelleme Denetimi */}
+          <div className="bg-[#181c25] p-4 rounded-xl border border-[#272c3b] flex flex-col space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-xs font-bold text-white block">Uygulama Sürümü</span>
+                  <span className="text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded font-bold">
+                    v{APP_VERSION}
+                  </span>
+                </div>
+                <span className="text-[11px] text-gray-400 mt-0.5 block">
+                  {updateStatusMsg ? (
+                    <span className="text-blue-400 font-semibold">{updateStatusMsg}</span>
+                  ) : (
+                    'Otomatik uzaktan güncelleme sistemi etkindir'
+                  )}
                 </span>
               </div>
-              <span className="text-[11px] text-gray-400 mt-0.5 block">
-                {updateStatusMsg ? (
-                  <span className="text-blue-400 font-semibold">{updateStatusMsg}</span>
-                ) : (
-                  'Otomatik uzaktan güncelleme sistemi etkindir'
+
+              <div className="flex items-center space-x-2">
+                {onOpenChangelog && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenChangelog();
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-all active:scale-95 cursor-pointer flex items-center space-x-1.5 border border-white/10"
+                    title="Geliştirme ve sürüm yeniliklerini görüntüle"
+                  >
+                    <Rocket className="w-3.5 h-3.5 text-blue-400" />
+                    <span>Yenilikler (Changelog)</span>
+                  </button>
                 )}
-              </span>
+
+                <button
+                  type="button"
+                  onClick={handleCheckUpdates}
+                  disabled={isCheckingUpdate}
+                  className={`px-3.5 py-1.5 rounded-lg text-white text-xs font-semibold transition-all active:scale-95 cursor-pointer flex items-center space-x-1.5 ${
+                    isCheckingUpdate
+                      ? 'bg-blue-600/50 cursor-not-allowed'
+                      : 'bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-600/30'
+                  }`}
+                >
+                  {isCheckingUpdate && (
+                    <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin inline-block" />
+                  )}
+                  <span>{isCheckingUpdate ? 'Denetleniyor...' : 'Güncellemeleri Denetle'}</span>
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={handleCheckUpdates}
-              disabled={isCheckingUpdate}
-              className={`px-3.5 py-1.5 rounded-lg text-white text-xs font-semibold transition-all active:scale-95 cursor-pointer flex items-center space-x-1.5 ${
-                isCheckingUpdate
-                  ? 'bg-blue-600/50 cursor-not-allowed'
-                  : 'bg-blue-600 hover:bg-blue-500'
-              }`}
-            >
-              {isCheckingUpdate && (
-                <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin inline-block" />
-              )}
-              <span>{isCheckingUpdate ? 'Denetleniyor...' : 'Güncellemeleri Denetle'}</span>
-            </button>
           </div>
 
         </div>
