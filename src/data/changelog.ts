@@ -19,34 +19,46 @@ export interface ChangelogRelease {
 export const CHANGELOG_DATA: ChangelogRelease[] = [
   {
     version: '1.0.5',
-    title: 'Akıllı Afiş & Dizi Geçmişi ve Performans Güncellemesi',
+    title: 'Akıllı Afiş, Dikey İzleme Geçmişi ve Sürüm Notları Güncellemesi',
     releaseDate: '26 Ağustos 2026',
     isLatest: true,
-    highlightText: 'Bu güncellemede film/dizi afişlerini otomatik bulan akıllı tarayıcı, optimize edilmiş dizi izleme geçmişi ve performans iyileştirmeleri eklendi.',
+    highlightText: 'Bu güncellemede film/dizi afişlerini otomatik bulan akıllı tarayıcı, dikey poster standartlı izleme geçmişi, yeni sürüm notları (changelog) sistemi ve hızlı güncelleme butonları eklendi.',
     changes: [
       {
         type: 'feature',
         title: 'Akıllı Poster Arama Motoru (SmartPoster)',
-        description: 'IPTV sağlayıcınızda eksik, kırık veya kalitesiz olan film ve dizi afişleri iTunes, TVMaze ve Wikipedia üzerinden otomatik olarak yüksek çözünürlüklü bulunur.',
+        description: 'IPTV sağlayıcınızda eksik, kırık veya kalitesiz olan film ve dizi afişleri iTunes, TVMaze ve Wikipedia servisleri üzerinden otomatik olarak yüksek çözünürlüklü bulunur.',
         badge: 'Yeni'
       },
       {
         type: 'feature',
         title: 'Yerel Afiş Önbellekleme (Local Poster Cache)',
-        description: 'Bulunan tüm posterler yerel önbellekte saklanır. İnternet kotanız harcanmaz ve içerikler ışık hızında yüklenir.',
+        description: 'Bulunan tüm posterler yerel önbellekte saklanır. İnternet kotanız harcanmaz ve içerikler sonraki açılışlarda anında yüklenir.',
         badge: 'Hızlı'
       },
       {
         type: 'feature',
-        title: 'Akıllı Dizi İzleme Geçmişi',
-        description: 'İzleme geçmişinde bir dizinin tüm bölümleri listeyi doldurmak yerine en son izlediğiniz tek bir kartta toplanır ve tek tıkla kaldığınız yerden devam ettirir.',
+        title: 'Dikey Sinematik İzleme Geçmişi (2:3 Poster Izgarası)',
+        description: 'İzleme geçmişi kartları standart 2:3 dikey poster formatına dönüştürüldü. Afişler artık kırpılmadan tam boy görünür, aynı ekranda daha fazla içerik listelenir.',
+        badge: 'Tasarım'
+      },
+      {
+        type: 'feature',
+        title: 'Akıllı Dizi Gruplama ve Kaldığı Yerden İzle',
+        description: 'Aynı dizinin izlenen tüm bölümleri geçmişi doldurmak yerine en son izlediğiniz tek bir kartta toplanır ve tek tıkla kaldığınız yerden devam ettirir.',
         badge: 'Gelişmiş'
       },
       {
         type: 'feature',
-        title: 'Sürüm Notları (Changelog) Sistemi',
-        description: 'Her güncellemeden sonra gelen yenilikleri tek seferlik popup olarak görebilir, dilediğinizde Ayarlar menüsünden tekrar inceleyebilirsiniz.',
+        title: 'Sürüm Notları (Changelog) Popup Sistemi',
+        description: 'Her güncellemeden sonra gelen yenilikler tek seferlik modern bir popup ile gösterilir. Dilediğinizde Ayarlar menüsünden tüm sürüm geçmişi incelenebilir.',
         badge: 'Yeni'
+      },
+      {
+        type: 'feature',
+        title: 'Üst Menü Hızlı Güncelleme Butonu',
+        description: 'Yeni bir güncelleme yayınlandığında her sayfadan görülebilen üst arama butonunun solunda parlayan "Güncelle" butonu belirir.',
+        badge: 'Kolaylık'
       },
       {
         type: 'improvement',
@@ -56,20 +68,14 @@ export const CHANGELOG_DATA: ChangelogRelease[] = [
       },
       {
         type: 'improvement',
-        title: 'macOS DMG Otomatik Kurulum ve Pencere Düzeni',
-        description: 'macOS imzasız sürümlerde güncelleme indirildiğinde DMG otomatik açılarak kullanıcıya kolay kurulum sağlanır. Pencere kontrolleri hizalaması optimize edildi.',
+        title: 'macOS DMG Otomatik Kurulum & Pencere Düzeni',
+        description: 'macOS imzasız sürümlerde güncelleme indirildiğinde DMG otomatik açılarak kolay kurulum sağlanır. Üst pencere boşlukları optimize edildi.',
         badge: 'macOS'
       },
       {
-        type: 'improvement',
-        title: 'Canlı Güncelleme Denetleyici Geri Bildirimleri',
-        description: 'Ayarlar menüsünde güncelleme kontrolü yapılırken dönen yükleme animasyonu ve detaylı durum bildirimleri eklendi.',
-        badge: 'UI/UX'
-      },
-      {
         type: 'fix',
-        title: 'Kaldığı Yerden Devam Etme & TypeScript Hataları',
-        description: 'Storage veri yönetimindeki tip uyumsuzlukları ve video oynatıcının zaman çizelgesi kayıt senkronizasyonundaki hatalar giderildi.',
+        title: 'Yerel DB Konumu & Video Oynatıcı Senkronizasyonu',
+        description: 'Ayarlar menüsünde yerel veritabanı konumunun anında yüklenmesi sağlandı ve video oynatıcının zaman çizelgesi kayıt senkronizasyonu düzeltildi.',
         badge: 'Düzeltme'
       }
     ]
