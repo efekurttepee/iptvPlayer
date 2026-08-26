@@ -96,7 +96,7 @@ function cleanReleaseNotes(notes) {
       this.downloadedFile = event?.downloadedFile || (Array.isArray(event) ? event[0] : null);
       this.sendToWindow('updater:downloaded', {
         status: 'downloaded',
-        version: event?.version || this.updateInfo?.version || '1.0.5',
+        version: event?.version || this.updateInfo?.version || '1.0.6',
         message: 'Güncelleme başarıyla indirildi. Yüklemek için yeniden başlatın.',
       });
     });

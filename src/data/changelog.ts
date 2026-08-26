@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.0.5';
+export const APP_VERSION = '1.0.6';
 
 export interface ChangelogItem {
   type: 'feature' | 'improvement' | 'fix';
@@ -18,11 +18,49 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_DATA: ChangelogRelease[] = [
   {
-    version: '1.0.5',
-    title: 'Akıllı Afiş, Dikey İzleme Geçmişi ve Sürüm Notları Güncellemesi',
+    version: '1.0.6',
+    title: 'Dikey Sinematik Afişler, Üst Menü Güncelleme Butonu & Sürüm Notları',
     releaseDate: '26 Ağustos 2026',
     isLatest: true,
-    highlightText: 'Bu güncellemede film/dizi afişlerini otomatik bulan akıllı tarayıcı, dikey poster standartlı izleme geçmişi, yeni sürüm notları (changelog) sistemi ve hızlı güncelleme butonları eklendi.',
+    highlightText: 'Bu güncellemede izleme geçmişine dikey 2:3 sinematik afiş standardı, her sayfadan erişilebilen üst menü güncelleme butonu ve yerel veritabanı iyileştirmeleri eklendi.',
+    changes: [
+      {
+        type: 'feature',
+        title: 'Dikey Sinematik İzleme Geçmişi (2:3 Poster Standardı)',
+        description: 'İzleme geçmişi ve tekrar izle ekranındaki kartlar Netflix tarzı dikey 2:3 poster standardına kavuştu. Afişler artık kırpılmadan tam boy görünür, aynı ekranda daha fazla içerik listelenir.',
+        badge: 'Tasarım'
+      },
+      {
+        type: 'feature',
+        title: 'Üst Menü Arama Yanı Hızlı Güncelleme Butonu',
+        description: 'Yeni bir sürüm yayınlandığında her sayfadan görülebilen üst arama butonunun solunda animasyonlu parlayan "Güncelle" butonu belirir.',
+        badge: 'Kolaylık'
+      },
+      {
+        type: 'feature',
+        title: 'Sürüm Notları (Changelog) Sistemi',
+        description: 'Her güncellemeden sonra gelen yenilikler tek seferlik modern bir popup ile gösterilir. Dilediğinizde Ayarlar menüsünden veya Dashboard rozetinden tüm sürüm geçmişi incelenebilir.',
+        badge: 'Yeni'
+      },
+      {
+        type: 'improvement',
+        title: 'Ana Sayfa Akıllı Güncelleme Çubuğu',
+        description: 'Güncelleme bildirimi kapatılsa dahi ana sayfa üzerinde dikkat çekici ve doğrudan güncellemeye yönlendiren bilgi çubuğu eklendi.',
+        badge: 'UI/UX'
+      },
+      {
+        type: 'fix',
+        title: 'Yerel DB Konumu & Video Oynatıcı Senkronizasyonu',
+        description: 'Ayarlar menüsünde yerel veritabanı dosya konumunun anında yüklenmesi sağlandı ve video oynatıcının zaman çizelgesi kayıt senkronizasyonu düzeltildi.',
+        badge: 'Düzeltme'
+      }
+    ]
+  },
+  {
+    version: '1.0.5',
+    title: 'Akıllı Afiş Tarayıcı & Dizi İzleme Geçmişi',
+    releaseDate: '26 Ağustos 2026',
+    highlightText: 'Film ve dizi afişlerini otomatik bulan akıllı tarayıcı ve dizi izleme geçmişi gruplaması.',
     changes: [
       {
         type: 'feature',
@@ -38,27 +76,9 @@ export const CHANGELOG_DATA: ChangelogRelease[] = [
       },
       {
         type: 'feature',
-        title: 'Dikey Sinematik İzleme Geçmişi (2:3 Poster Izgarası)',
-        description: 'İzleme geçmişi kartları standart 2:3 dikey poster formatına dönüştürüldü. Afişler artık kırpılmadan tam boy görünür, aynı ekranda daha fazla içerik listelenir.',
-        badge: 'Tasarım'
-      },
-      {
-        type: 'feature',
         title: 'Akıllı Dizi Gruplama ve Kaldığı Yerden İzle',
         description: 'Aynı dizinin izlenen tüm bölümleri geçmişi doldurmak yerine en son izlediğiniz tek bir kartta toplanır ve tek tıkla kaldığınız yerden devam ettirir.',
         badge: 'Gelişmiş'
-      },
-      {
-        type: 'feature',
-        title: 'Sürüm Notları (Changelog) Popup Sistemi',
-        description: 'Her güncellemeden sonra gelen yenilikler tek seferlik modern bir popup ile gösterilir. Dilediğinizde Ayarlar menüsünden tüm sürüm geçmişi incelenebilir.',
-        badge: 'Yeni'
-      },
-      {
-        type: 'feature',
-        title: 'Üst Menü Hızlı Güncelleme Butonu',
-        description: 'Yeni bir güncelleme yayınlandığında her sayfadan görülebilen üst arama butonunun solunda parlayan "Güncelle" butonu belirir.',
-        badge: 'Kolaylık'
       },
       {
         type: 'improvement',
@@ -71,12 +91,6 @@ export const CHANGELOG_DATA: ChangelogRelease[] = [
         title: 'macOS DMG Otomatik Kurulum & Pencere Düzeni',
         description: 'macOS imzasız sürümlerde güncelleme indirildiğinde DMG otomatik açılarak kolay kurulum sağlanır. Üst pencere boşlukları optimize edildi.',
         badge: 'macOS'
-      },
-      {
-        type: 'fix',
-        title: 'Yerel DB Konumu & Video Oynatıcı Senkronizasyonu',
-        description: 'Ayarlar menüsünde yerel veritabanı konumunun anında yüklenmesi sağlandı ve video oynatıcının zaman çizelgesi kayıt senkronizasyonu düzeltildi.',
-        badge: 'Düzeltme'
       }
     ]
   },
