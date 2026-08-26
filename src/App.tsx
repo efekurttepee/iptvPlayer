@@ -281,6 +281,8 @@ export const App: React.FC = () => {
         onRefreshData={handleRefreshData}
         onOpenPlaylists={() => setIsPlaylistsOpen(true)}
         isRefreshing={isRefreshing}
+        availableUpdate={availableUpdate}
+        onOpenUpdate={() => setForceOpenUpdate(true)}
       />
 
       {/* Connection Error Banner */}

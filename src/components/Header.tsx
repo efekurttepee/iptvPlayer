@@ -7,7 +7,8 @@ import {
   Layers,
   Minus,
   Square,
-  X
+  X,
+  Rocket
 } from 'lucide-react';
 import { UserInfo } from '../types';
 
@@ -19,6 +20,8 @@ interface HeaderProps {
   onRefreshData: () => void;
   onOpenPlaylists: () => void;
   isRefreshing?: boolean;
+  availableUpdate?: { version: string } | null;
+  onOpenUpdate?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -29,6 +32,8 @@ export const Header: React.FC<HeaderProps> = ({
   onRefreshData,
   onOpenPlaylists,
   isRefreshing = false,
+  availableUpdate,
+  onOpenUpdate,
 }) => {
   const [timeStr, setTimeStr] = useState('');
   const [dateStr, setDateStr] = useState('');
@@ -111,6 +116,23 @@ export const Header: React.FC<HeaderProps> = ({
         className="flex items-center space-x-3 pointer-events-auto"
       >
         <div className="flex items-center space-x-1.5 bg-[#151821] p-1.5 rounded-full border border-[#242938]">
+          {/* 🚀 Yeni Güncelleme Butonu (Arama Butonunun Solunda) */}
+          {availableUpdate && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenUpdate?.();
+              }}
+              style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+              title={`Yeni Güncelleme Mevcut: v${availableUpdate.version}`}
+              className="px-3 py-1 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center space-x-1.5 shadow-md shadow-blue-500/30 border border-blue-400/40 transition-all transform hover:scale-105 active:scale-95 cursor-pointer animate-pulse mr-0.5"
+            >
+              <Rocket className="w-3.5 h-3.5 text-yellow-300 animate-bounce" />
+              <span>Güncelle (v{availableUpdate.version})</span>
+            </button>
+          )}
+
           {/* Arama */}
           <button
             type="button"
