@@ -19,10 +19,10 @@ export interface ChangelogRelease {
 export const CHANGELOG_DATA: ChangelogRelease[] = [
   {
     version: '1.0.6',
-    title: 'Dikey Sinematik Afişler, Üst Menü Güncelleme Butonu & Sürüm Notları',
+    title: 'Dikey Sinematik Afişler & Hızlı Güncelleme Butonları',
     releaseDate: '26 Ağustos 2026',
     isLatest: true,
-    highlightText: 'Bu güncellemede izleme geçmişine dikey 2:3 sinematik afiş standardı, her sayfadan erişilebilen üst menü güncelleme butonu ve yerel veritabanı iyileştirmeleri eklendi.',
+    highlightText: 'Bu güncellemede izleme geçmişine dikey 2:3 sinematik afiş standardı, her sayfadan erişilebilen üst menü hızlı güncelleme butonu ve yerel veritabanı iyileştirmeleri eklendi.',
     changes: [
       {
         type: 'feature',
@@ -35,12 +35,6 @@ export const CHANGELOG_DATA: ChangelogRelease[] = [
         title: 'Üst Menü Arama Yanı Hızlı Güncelleme Butonu',
         description: 'Yeni bir sürüm yayınlandığında her sayfadan görülebilen üst arama butonunun solunda animasyonlu parlayan "Güncelle" butonu belirir.',
         badge: 'Kolaylık'
-      },
-      {
-        type: 'feature',
-        title: 'Sürüm Notları (Changelog) Sistemi',
-        description: 'Her güncellemeden sonra gelen yenilikler tek seferlik modern bir popup ile gösterilir. Dilediğinizde Ayarlar menüsünden veya Dashboard rozetinden tüm sürüm geçmişi incelenebilir.',
-        badge: 'Yeni'
       },
       {
         type: 'improvement',
@@ -58,9 +52,9 @@ export const CHANGELOG_DATA: ChangelogRelease[] = [
   },
   {
     version: '1.0.5',
-    title: 'Akıllı Afiş Tarayıcı & Dizi İzleme Geçmişi',
+    title: 'Akıllı Afiş Tarayıcı, Dizi İzleme Geçmişi & Sürüm Notları',
     releaseDate: '26 Ağustos 2026',
-    highlightText: 'Film ve dizi afişlerini otomatik bulan akıllı tarayıcı ve dizi izleme geçmişi gruplaması.',
+    highlightText: 'Film ve dizi afişlerini otomatik bulan akıllı tarayıcı, dizi izleme geçmişi gruplaması ve sürüm notları (changelog) sistemi.',
     changes: [
       {
         type: 'feature',
@@ -79,6 +73,12 @@ export const CHANGELOG_DATA: ChangelogRelease[] = [
         title: 'Akıllı Dizi Gruplama ve Kaldığı Yerden İzle',
         description: 'Aynı dizinin izlenen tüm bölümleri geçmişi doldurmak yerine en son izlediğiniz tek bir kartta toplanır ve tek tıkla kaldığınız yerden devam ettirir.',
         badge: 'Gelişmiş'
+      },
+      {
+        type: 'feature',
+        title: 'Sürüm Notları (Changelog) Sistemi',
+        description: 'Her güncellemeden sonra gelen yenilikler tek seferlik modern bir popup ile gösterilir. Dilediğinizde Ayarlar menüsünden veya Dashboard rozetinden tüm sürüm geçmişi incelenebilir.',
+        badge: 'Yeni'
       },
       {
         type: 'improvement',
