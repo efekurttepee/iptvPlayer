@@ -66,6 +66,8 @@ export const App: React.FC = () => {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isDownloadsOpen, setIsDownloadsOpen] = useState(false);
   const [isChangelogOpen, setIsChangelogOpen] = useState(false);
+  const [availableUpdate, setAvailableUpdate] = useState<{ version: string; releaseDate?: string; releaseNotes?: string } | null>(null);
+  const [forceOpenUpdate, setForceOpenUpdate] = useState(false);
 
   // Loading & Error states
   const [isLoading, setIsLoading] = useState(false);
@@ -264,7 +266,11 @@ export const App: React.FC = () => {
     <div className="w-screen h-screen flex flex-col bg-background text-white select-none overflow-hidden font-sans">
       
       {/* Uzaktan Otomatik Güncelleme Bildirimi */}
-      <UpdateNotification />
+      <UpdateNotification
+        onUpdateStateChange={setAvailableUpdate}
+        forceOpen={forceOpenUpdate}
+        onCloseForceOpen={() => setForceOpenUpdate(false)}
+      />
 
       {/* Header Bar */}
       <Header
@@ -320,6 +326,8 @@ export const App: React.FC = () => {
                   refreshRecentWatches();
                 }}
                 onOpenChangelog={() => setIsChangelogOpen(true)}
+                availableUpdate={availableUpdate}
+                onOpenUpdate={() => setForceOpenUpdate(true)}
               />
             )}
 

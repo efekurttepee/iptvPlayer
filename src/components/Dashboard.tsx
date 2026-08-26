@@ -10,7 +10,9 @@ import {
   RotateCcw,
   Sparkles,
   Clock,
-  X
+  X,
+  Rocket,
+  ArrowRight
 } from 'lucide-react';
 import { ResumeRecord, UserInfo, ViewMode, XtreamCredentials } from '../types';
 import { APP_VERSION } from '../data/changelog';
@@ -23,6 +25,8 @@ interface DashboardProps {
   onResumeItem: (item: ResumeRecord) => void;
   onDismissRecent?: (id: string) => void;
   onOpenChangelog?: () => void;
+  availableUpdate?: { version: string; releaseDate?: string; releaseNotes?: string } | null;
+  onOpenUpdate?: () => void;
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({
@@ -33,6 +37,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onResumeItem,
   onDismissRecent,
   onOpenChangelog,
+  availableUpdate,
+  onOpenUpdate,
 }) => {
   // Format expiration date
   const formatExpDate = () => {
@@ -59,6 +65,32 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   return (
     <div className="relative w-full h-[calc(100vh-120px)] flex flex-col justify-between px-10 py-3 overflow-hidden select-none">
+      {/* 🚀 Güncelleme Varsa Beliren Üst Bildirim Çubuğu */}
+      {availableUpdate && (
+        <div className="w-full max-w-7xl mx-auto mb-2.5 animate-fadeIn">
+          <button
+            onClick={onOpenUpdate}
+            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-between shadow-xl shadow-blue-500/20 border border-indigo-400/40 transition-all hover:scale-[1.003] active:scale-[0.99] cursor-pointer group"
+          >
+            <div className="flex items-center space-x-2.5">
+              <div className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center">
+                <Rocket className="w-3.5 h-3.5 text-yellow-300 animate-bounce" />
+              </div>
+              <div className="text-left">
+                <span className="text-white font-extrabold">Yeni Güncelleme Mevcut!</span>
+                <span className="ml-2 text-blue-200 text-[11px] font-normal">
+                  IPTV Player Pro <strong>v{availableUpdate.version}</strong> sürümüne yükseltilmeye hazır.
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center space-x-1.5 text-white bg-white/20 group-hover:bg-white/30 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow">
+              <span>Güncellemek İçin Tıkla (v{availableUpdate.version})</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </button>
+        </div>
+      )}
+
       {/* Ana Kartlar Izgarası (Grid Layout matching screenshot) */}
       <div className="w-full flex-1 flex flex-col justify-center">
         <div className="grid grid-cols-12 gap-5 h-[420px] lg:h-[460px] max-w-7xl mx-auto w-full">
@@ -192,14 +224,27 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </div>
 
-        <button
-          onClick={onOpenChangelog}
-          className="text-gray-400 hover:text-white font-semibold tracking-wider text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 transition-all flex items-center space-x-1 cursor-pointer"
-          title="Yenilikleri görüntüle"
-        >
-          <Sparkles className="w-3 h-3 text-blue-400" />
-          <span>v{APP_VERSION}</span>
-        </button>
+        <div className="flex items-center space-x-2">
+          {availableUpdate && (
+            <button
+              onClick={onOpenUpdate}
+              className="px-3 py-1 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-md shadow-blue-600/30 flex items-center space-x-1.5 cursor-pointer border border-blue-400/40 animate-pulse"
+              title="Güncellemek için tıkla"
+            >
+              <Rocket className="w-3.5 h-3.5 text-yellow-300" />
+              <span>Güncellemek İçin Tıkla (v{availableUpdate.version})</span>
+            </button>
+          )}
+
+          <button
+            onClick={onOpenChangelog}
+            className="text-gray-400 hover:text-white font-semibold tracking-wider text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 transition-all flex items-center space-x-1 cursor-pointer"
+            title="Yenilikleri görüntüle"
+          >
+            <Sparkles className="w-3 h-3 text-blue-400" />
+            <span>v{APP_VERSION}</span>
+          </button>
+        </div>
       </footer>
     </div>
   );

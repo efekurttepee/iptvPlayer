@@ -21,6 +21,12 @@ interface UpToDateData {
   message?: string;
 }
 
+interface UpdateNotificationProps {
+  onUpdateStateChange?: (updateInfo: UpdateData | null) => void;
+  forceOpen?: boolean;
+  onCloseForceOpen?: () => void;
+}
+
 function cleanReleaseNotes(notes?: string) {
   if (!notes) return 'Yeni özellikler ve kararlılık iyileştirmeleri.';
   return String(notes)
@@ -31,7 +37,11 @@ function cleanReleaseNotes(notes?: string) {
     .trim();
 }
 
-export const UpdateNotification: React.FC = () => {
+export const UpdateNotification: React.FC<UpdateNotificationProps> = ({
+  onUpdateStateChange,
+  forceOpen = false,
+  onCloseForceOpen,
+}) => {
   const [updateAvailable, setUpdateAvailable] = useState<UpdateData | null>(null);
   const [upToDateInfo, setUpToDateInfo] = useState<UpToDateData | null>(null);
   const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
@@ -39,6 +49,16 @@ export const UpdateNotification: React.FC = () => {
   const [isDismissed, setIsDismissed] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [isInstalling, setIsInstalling] = useState(false);
+
+  useEffect(() => {
+    if (forceOpen) {
+      setIsDismissed(false);
+    }
+  }, [forceOpen]);
+
+  useEffect(() => {
+    onUpdateStateChange?.(updateAvailable);
+  }, [updateAvailable, onUpdateStateChange]);
 
   useEffect(() => {
     const electronUpdater = (window as any).electronAPI?.updater;
@@ -160,7 +180,10 @@ export const UpdateNotification: React.FC = () => {
             </div>
 
             <button
-              onClick={() => setIsDismissed(true)}
+              onClick={() => {
+                setIsDismissed(true);
+                onCloseForceOpen?.();
+              }}
               className="w-7 h-7 rounded-full bg-white/10 text-gray-300 hover:text-white flex items-center justify-center transition-colors"
               title="Daha Sonra Hatırlat"
             >
@@ -187,7 +210,10 @@ export const UpdateNotification: React.FC = () => {
           {/* Aksiyon Butonları */}
           <div className="mt-3.5 flex items-center justify-end space-x-2.5">
             <button
-              onClick={() => setIsDismissed(true)}
+              onClick={() => {
+                setIsDismissed(true);
+                onCloseForceOpen?.();
+              }}
               className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-gray-300 text-xs font-semibold transition-colors"
             >
               Daha Sonra
