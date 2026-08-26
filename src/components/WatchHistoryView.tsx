@@ -174,34 +174,34 @@ export const WatchHistoryView: React.FC<WatchHistoryViewProps> = ({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4">
             {filteredItems.map((item) => {
               const isMovie = item.type === 'movie';
               return (
                 <div
                   key={item.id}
                   onClick={() => onPlayItem(item)}
-                  className="group relative rounded-2xl bg-cardDark/90 border border-white/10 hover:border-emerald-500/50 overflow-hidden cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-emerald-500/20 flex flex-col"
+                  className="group relative rounded-xl bg-cardDark border border-white/10 hover:border-emerald-500/50 overflow-hidden cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-emerald-500/20 flex flex-col justify-between"
                 >
-                  {/* Poster & Önizleme */}
-                  <div className="relative aspect-video w-full bg-black/60 overflow-hidden">
+                  {/* Dikey Poster (2:3 Standart Sinema Oranı) */}
+                  <div className="relative aspect-[2/3] w-full bg-black/50 overflow-hidden">
                     <SmartPoster
                       initialUrl={item.cover}
                       title={item.title}
                       isSeries={!isMovie}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
 
-                    {/* Tür Rozeti */}
-                    <div className="absolute top-2.5 left-2.5 flex items-center space-x-1">
+                    {/* Tür Rozeti (FİLM / DİZİ) */}
+                    <div className="absolute top-2 left-2 flex items-center space-x-1">
                       {isMovie ? (
-                        <span className="px-2.5 py-0.5 rounded-md bg-purple-600/90 backdrop-blur-md text-white text-[10px] font-extrabold uppercase tracking-wider flex items-center space-x-1 shadow">
-                          <Film className="w-3 h-3" />
+                        <span className="px-2 py-0.5 rounded-md bg-purple-600/90 backdrop-blur-md text-white text-[9px] font-extrabold uppercase tracking-wider flex items-center space-x-1 shadow border border-purple-400/30">
+                          <Film className="w-2.5 h-2.5" />
                           <span>FİLM</span>
                         </span>
                       ) : (
-                        <span className="px-2.5 py-0.5 rounded-md bg-red-600/90 backdrop-blur-md text-white text-[10px] font-extrabold uppercase tracking-wider flex items-center space-x-1 shadow">
-                          <Clapperboard className="w-3 h-3" />
+                        <span className="px-2 py-0.5 rounded-md bg-red-600/90 backdrop-blur-md text-white text-[9px] font-extrabold uppercase tracking-wider flex items-center space-x-1 shadow border border-red-400/30">
+                          <Clapperboard className="w-2.5 h-2.5" />
                           <span>DİZİ</span>
                         </span>
                       )}
@@ -213,67 +213,55 @@ export const WatchHistoryView: React.FC<WatchHistoryViewProps> = ({
                         e.stopPropagation();
                         onRemoveItem(item.id);
                       }}
-                      className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/70 backdrop-blur-md text-gray-300 hover:text-red-400 hover:bg-red-500/20 flex items-center justify-center transition-colors"
+                      className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/70 backdrop-blur-md text-gray-300 hover:text-red-400 hover:bg-red-500/20 flex items-center justify-center transition-colors border border-white/10"
                       title="Geçmişten Kaldır"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3 h-3" />
                     </button>
 
                     {/* 🎯 Kaldığı Yer İlerleme Çubuğu */}
-                    <div className="absolute bottom-0 left-0 right-0 h-2 bg-black/80">
+                    <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-black/80">
                       <div
                         className="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500"
                         style={{ width: `${Math.min(100, Math.max(0, item.percentage))}%` }}
                       />
                     </div>
 
-                    {/* Hover Play Butonu */}
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <div className="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/50 transform scale-75 group-hover:scale-100 transition-transform">
+                    {/* Hover Oynat Butonu */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                      <div className="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/50 transform scale-75 group-hover:scale-100 transition-transform">
                         <Play className="w-5 h-5 fill-white ml-0.5" />
                       </div>
                     </div>
                   </div>
 
                   {/* Detaylar & Süre Bilgileri */}
-                  <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                  <div className="p-2.5 flex-1 flex flex-col justify-between space-y-2">
                     <div>
-                      <h4 className="text-xs font-bold text-white line-clamp-1 group-hover:text-emerald-300 transition-colors">
+                      <h4 className="text-xs font-bold text-white line-clamp-1 group-hover:text-emerald-300 transition-colors" title={item.title}>
                         {item.title}
                       </h4>
                       {item.subTitle && (
-                        <p className="text-[11px] text-gray-300 line-clamp-1 mt-0.5 font-medium">
+                        <p className="text-[10px] text-gray-400 line-clamp-1 mt-0.5 font-medium" title={item.subTitle}>
                           {item.subTitle}
                         </p>
                       )}
                     </div>
 
-                    {/* Süre Bilgileri Kutusu */}
-                    <div className="bg-white/[0.04] p-2.5 rounded-xl border border-white/5 space-y-1.5 text-[11px]">
-                      
-                      {/* Nerede Kalındı */}
-                      <div className="flex justify-between items-center text-emerald-400 font-semibold">
-                        <span className="flex items-center space-x-1 text-gray-400 font-medium">
-                          <Clock className="w-3 h-3 text-emerald-400" />
-                          <span>Kalınan Yer:</span>
+                    {/* Süre & İlerleme Özeti */}
+                    <div className="pt-1.5 border-t border-white/5 space-y-1.5 text-[10px]">
+                      <div className="flex items-center justify-between text-gray-300">
+                        <span className="flex items-center space-x-1 text-emerald-400 font-semibold font-mono">
+                          <Clock className="w-2.5 h-2.5" />
+                          <span>{formatTime(item.currentTime)}</span>
                         </span>
-                        <span className="font-mono font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
-                          {formatTime(item.currentTime)}
-                        </span>
+                        <span className="text-gray-400 font-mono">/ {formatTime(item.duration)}</span>
                       </div>
 
-                      {/* Toplam Süre */}
-                      <div className="flex justify-between items-center text-gray-300">
-                        <span className="text-gray-400 font-medium">Toplam Süre:</span>
-                        <span className="font-mono font-bold">{formatTime(item.duration)}</span>
-                      </div>
-
-                      {/* İlerleme Oranı & Son İzleme */}
-                      <div className="flex justify-between items-center pt-1 border-t border-white/5 text-[10px] text-gray-400">
-                        <span className="text-cyan-300 font-semibold">%{item.percentage} tamamlandı</span>
+                      <div className="flex items-center justify-between text-[9px] text-gray-400">
+                        <span className="text-cyan-300 font-semibold">%{item.percentage}</span>
                         <span>{formatDate(item.updatedAt)}</span>
                       </div>
-
                     </div>
 
                     {/* Devam Et Butonu */}
@@ -282,12 +270,11 @@ export const WatchHistoryView: React.FC<WatchHistoryViewProps> = ({
                         e.stopPropagation();
                         onPlayItem(item);
                       }}
-                      className="w-full py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-xs shadow-md shadow-emerald-500/20 flex items-center justify-center space-x-1.5 transition-all"
+                      className="w-full py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-white font-bold text-[11px] border border-emerald-500/30 flex items-center justify-center space-x-1 transition-all active:scale-95 cursor-pointer mt-1"
                     >
-                      <Play className="w-3.5 h-3.5 fill-white" />
-                      <span>Kaldığı Yerden İzle ({formatTime(item.currentTime)})</span>
+                      <Play className="w-3 h-3 fill-current" />
+                      <span>İzle ({formatTime(item.currentTime)})</span>
                     </button>
-
                   </div>
 
                 </div>
