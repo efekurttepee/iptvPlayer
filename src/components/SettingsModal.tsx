@@ -34,6 +34,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [dbPath, setDbPath] = useState<string>('');
 
+  useEffect(() => {
+    if (isOpen) {
+      StorageService.getDatabaseLocation().then((path) => {
+        setDbPath(path);
+      });
+    }
+  }, [isOpen]);
+
   const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
   const [updateStatusMsg, setUpdateStatusMsg] = useState<string | null>(null);
 
