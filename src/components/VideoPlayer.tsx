@@ -16,7 +16,8 @@ import {
   Tv,
   Search,
   X,
-  Radio
+  Radio,
+  SkipForward
 } from 'lucide-react';
 import { ActivePlayingItem, Category, EpisodeInfo, LiveStream, ResumeRecord } from '../types';
 import { StorageService } from '../services/storage';
@@ -60,6 +61,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [showSidebar, setShowSidebar] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isEnded, setIsEnded] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(null);
 
   // Drawer Category & Search States
   const [drawerCategory, setDrawerCategory] = useState<string>('all');
@@ -72,6 +75,20 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const pendingSeekRef = useRef<number | null>(null);
 
   const isLive = item.type === 'live';
+  const isEpisode = item.type === 'episode';
+  const isMovie = item.type === 'movie';
+
+  const hasChannels = isLive && Boolean(channelList && channelList.length > 0);
+  const hasEpisodes = isEpisode && Boolean(item.allEpisodes && item.allEpisodes.length > 0);
+
+  const nextEpisode = useMemo(() => {
+    if (!isEpisode || !item.allEpisodes || item.allEpisodes.length === 0) return null;
+    const currentIdx = item.allEpisodes.findIndex(
+      (ep) => String(ep.id) === String(item.streamId)
+    );
+    if (currentIdx === -1 || currentIdx >= item.allEpisodes.length - 1) return null;
+    return item.allEpisodes[currentIdx + 1];
+  }, [isEpisode, item.allEpisodes, item.streamId]);
 
   // Format seconds to HH:MM:SS
   const formatTime = (secs: number) => {
@@ -85,8 +102,16 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     return `${String(mins).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
-  // Check for existing resume timestamp on load
+  // Reset playback & check for existing resume timestamp on item change
   useEffect(() => {
+    setCurrentTime(0);
+    setDuration(0);
+    setIsEnded(false);
+    setCountdown(null);
+    setResumePrompt(null);
+    setAutoResumeToast(null);
+    pendingSeekRef.current = null;
+
     if (isLive) {
       setHasDecidedResume(true);
       return;
@@ -95,7 +120,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     const settings = StorageService.getSettings();
     const saved = StorageService.getResumePosition(item.id);
 
-    if (saved && saved.currentTime > 10) {
+    if (saved && saved.currentTime > 10 && saved.percentage < 95) {
       if (settings.autoResume) {
         pendingSeekRef.current = saved.currentTime;
         setAutoResumeToast(saved);
@@ -116,6 +141,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     if (!video) return;
 
     setIsLoading(true);
+    setIsPlaying(false);
+    setIsEnded(false);
+    setCountdown(null);
     setErrorMessage(null);
 
     if (hlsRef.current) {
@@ -125,6 +153,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
     const streamUrl = item.url;
     const isHls = streamUrl.includes('.m3u8') || streamUrl.includes('type=m3u8') || isLive;
+
+    const handleLoadedMetadata = () => {
+      setIsLoading(false);
+      if (pendingSeekRef.current !== null) {
+        video.currentTime = pendingSeekRef.current;
+        pendingSeekRef.current = null;
+      }
+      video.play().catch(() => setIsPlaying(false));
+    };
 
     if (isHls && Hls.isSupported()) {
       const hls = new Hls({
@@ -163,22 +200,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           }
         }
       });
-    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = streamUrl;
-      video.addEventListener('loadedmetadata', () => {
-        setIsLoading(false);
-        if (pendingSeekRef.current !== null) {
-          video.currentTime = pendingSeekRef.current;
-          pendingSeekRef.current = null;
-        }
-        video.play().catch(() => setIsPlaying(false));
-      });
     } else {
+      video.addEventListener('loadedmetadata', handleLoadedMetadata);
       video.src = streamUrl;
       video.load();
     }
 
     return () => {
+      video.removeEventListener('loadedmetadata', handleLoadedMetadata);
       if (hlsRef.current) {
         hlsRef.current.destroy();
         hlsRef.current = null;
@@ -200,11 +229,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       clearTimeout(controlsTimeoutRef.current);
     }
     controlsTimeoutRef.current = setTimeout(() => {
-      if (isPlaying && !showSidebar && !resumePrompt) {
+      if (isPlaying && !showSidebar && !resumePrompt && !isEnded) {
         setShowControls(false);
       }
     }, 4000);
-  }, [isPlaying, showSidebar, resumePrompt]);
+  }, [isPlaying, showSidebar, resumePrompt, isEnded]);
 
   const saveCurrentProgress = useCallback(() => {
     if (!isLive && duration > 0 && currentTime > 5) {
@@ -232,6 +261,45 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     const interval = setInterval(saveCurrentProgress, 5000);
     return () => clearInterval(interval);
   }, [isLive, saveCurrentProgress]);
+
+  const handleVideoEnded = useCallback(() => {
+    if (isLive) return;
+    setIsPlaying(false);
+    saveCurrentProgress();
+    setIsEnded(true);
+    setShowControls(true);
+    if (isEpisode && nextEpisode && onSelectNextEpisode) {
+      setCountdown(5);
+    } else {
+      setCountdown(null);
+    }
+  }, [isLive, saveCurrentProgress, isEpisode, nextEpisode, onSelectNextEpisode]);
+
+  // End screen countdown for next episode
+  useEffect(() => {
+    if (!isEnded || countdown === null) return;
+    if (countdown <= 0) {
+      if (nextEpisode && onSelectNextEpisode) {
+        setCountdown(null);
+        setIsEnded(false);
+        onSelectNextEpisode(nextEpisode);
+      }
+      return;
+    }
+    const timer = setTimeout(() => {
+      setCountdown((prev) => (prev !== null ? prev - 1 : null));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [isEnded, countdown, nextEpisode, onSelectNextEpisode]);
+
+  const handleReplay = () => {
+    if (!videoRef.current) return;
+    setCountdown(null);
+    setIsEnded(false);
+    videoRef.current.currentTime = 0;
+    setCurrentTime(0);
+    videoRef.current.play().catch(console.error);
+  };
 
   const togglePlay = () => {
     const video = videoRef.current;
@@ -388,8 +456,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         onPlay={() => {
           setIsPlaying(true);
           setIsLoading(false);
+          setIsEnded(false);
+          setCountdown(null);
         }}
         onPause={() => setIsPlaying(false)}
+        onEnded={handleVideoEnded}
         onTimeUpdate={handleTimeUpdate}
         onWaiting={() => {
           if (isPlaying) setIsLoading(true);
@@ -467,6 +538,123 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         </div>
       )}
 
+      {/* BİTİŞ EKRANI (End Screen - Yalnızca Film & Dizi için) */}
+      {isEnded && !isLive && !errorMessage && !showSidebar && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="absolute inset-0 z-40 flex items-center justify-center bg-black/80 backdrop-blur-md p-6 animate-fadeIn pointer-events-auto"
+        >
+          <div className="max-w-md w-full bg-[#13161f]/95 border border-[#2c3244] rounded-2xl p-6 shadow-2xl text-center space-y-4">
+            <span className="inline-block px-3 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[11px] font-bold tracking-wider uppercase">
+              {isMovie ? 'Film Bitti' : 'Bölüm Bitti'}
+            </span>
+
+            {isEpisode && nextEpisode ? (
+              <>
+                <div>
+                  <p className="text-xs text-gray-400 font-medium mb-1">Sıradaki Bölüm</p>
+                  <h3 className="text-base font-bold text-white line-clamp-2">
+                    {nextEpisode.title}
+                  </h3>
+                  {countdown !== null && (
+                    <p className="text-xs text-blue-400 font-semibold mt-2">
+                      Sonraki bölüm {countdown} saniye içinde başlıyor...
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCountdown(null);
+                      setIsEnded(false);
+                      onSelectNextEpisode?.(nextEpisode);
+                    }}
+                    className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center space-x-1.5 transition-colors cursor-pointer shadow-lg"
+                  >
+                    <SkipForward className="w-4 h-4" />
+                    <span>{countdown !== null ? 'Şimdi Başlat' : 'Sonraki Bölüm'}</span>
+                  </button>
+
+                  {countdown !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setCountdown(null)}
+                      className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      İptal
+                    </button>
+                  )}
+
+                  {hasEpisodes && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCountdown(null);
+                        setShowSidebar(true);
+                      }}
+                      className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer"
+                    >
+                      <List className="w-4 h-4" />
+                      <span>Bölümler</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleReplay}
+                    className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Tekrar İzle</span>
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <h3 className="text-base font-bold text-white line-clamp-2">{item.title}</h3>
+                  {item.subTitle && (
+                    <p className="text-xs text-gray-400 mt-1">{item.subTitle}</p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={handleReplay}
+                    className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center space-x-1.5 transition-colors cursor-pointer shadow-lg"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    <span>Tekrar İzle</span>
+                  </button>
+
+                  {hasEpisodes && (
+                    <button
+                      type="button"
+                      onClick={() => setShowSidebar(true)}
+                      className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer"
+                    >
+                      <List className="w-4 h-4" />
+                      <span>Bölümler</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    Kapat / Geri Dön
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* OVERLAY KONTROLLERİ */}
       <div
         className={`absolute inset-0 flex flex-col justify-between p-6 pointer-events-none transition-opacity duration-300 ${
@@ -514,11 +702,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
           {/* Sağ Üst Butonlar (Kanal / Bölüm Listesi Çekmecesi) */}
           <div className="flex items-center space-x-2">
-            {(channelList || item.allEpisodes) && (
+            {(hasChannels || hasEpisodes) && (
               <button
                 type="button"
                 style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-                onClick={() => setShowSidebar(!showSidebar)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowSidebar(!showSidebar);
+                }}
                 className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center space-x-2 transition-all cursor-pointer ${
                   showSidebar
                     ? 'bg-blue-600 border-blue-500 text-white'
@@ -770,29 +961,38 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               );
             })}
 
-            {/* Dizi Bölümleri Listesi */}
-            {!isLive && item.allEpisodes && item.allEpisodes.map((ep) => (
-              <div
-                key={ep.id}
-                onClick={() => {
-                  onSelectNextEpisode?.(ep);
-                  setShowSidebar(false);
-                }}
-                className={`p-2.5 rounded-xl flex items-center justify-between cursor-pointer transition-all border ${
-                  item.streamId === ep.id
-                    ? 'bg-blue-600/20 border-blue-500/50 text-white'
-                    : 'bg-[#181c25] hover:bg-[#202532] border-[#272c3b] text-gray-300'
-                }`}
-              >
-                <div className="flex items-center space-x-2.5">
-                  <Play className="w-3.5 h-3.5 text-blue-400" />
-                  <span className="text-xs font-semibold">{ep.title}</span>
-                </div>
-                {ep.info?.duration && (
-                  <span className="text-[11px] text-gray-400 font-mono">{ep.info.duration}</span>
-                )}
-              </div>
-            ))}
+            {/* Dizi Bölümleri Listesi (Yalnızca Dizi/Bölüm modunda) */}
+            {hasEpisodes && item.allEpisodes!.map((ep) => {
+              const isCurrentEp = String(item.streamId) === String(ep.id);
+              return (
+                <button
+                  key={ep.id}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCountdown(null);
+                    setIsEnded(false);
+                    onSelectNextEpisode?.(ep);
+                    setShowSidebar(false);
+                  }}
+                  className={`w-full text-left p-2.5 rounded-xl flex items-center justify-between cursor-pointer transition-all border ${
+                    isCurrentEp
+                      ? 'bg-blue-600/20 border-blue-500/50 text-white'
+                      : 'bg-[#181c25] hover:bg-[#202532] border-[#272c3b] text-gray-300'
+                  }`}
+                >
+                  <div className="flex items-center space-x-2.5 min-w-0 flex-1 pr-2">
+                    <Play className={`w-3.5 h-3.5 flex-shrink-0 ${isCurrentEp ? 'text-blue-300 fill-blue-300' : 'text-blue-400'}`} />
+                    <span className={`text-xs font-semibold truncate ${isCurrentEp ? 'text-blue-200' : ''}`}>
+                      {ep.title}
+                    </span>
+                  </div>
+                  {ep.info?.duration && (
+                    <span className="text-[11px] text-gray-400 font-mono flex-shrink-0">{ep.info.duration}</span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.0.6';
+export const APP_VERSION = '1.0.7';
 
 export interface ChangelogItem {
   type: 'feature' | 'improvement' | 'fix';
@@ -18,10 +18,42 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_DATA: ChangelogRelease[] = [
   {
+    version: '1.0.7',
+    title: 'Sorunsuz Bölüm Geçişi & Akıllı Bitiş Ekranı',
+    releaseDate: '1 Ocak 2027',
+    isLatest: true,
+    highlightText: 'Bu güncellemede oynatıcı içi "Bölümler" menüsünden bölüm değiştirme sorunu tamamen giderildi, M3U/Xtream uyumluluğu güçlendirildi ve film/dizi bitiş ekranı eklendi.',
+    changes: [
+      {
+        type: 'fix',
+        title: 'Oynatıcı İçi Bölüm Değiştirme & M3U Desteği',
+        description: 'Bölümler çekmecesinden başka bir bölüm seçildiğinde videonun başlamaması sorunu çözüldü. Hem M3U hem Xtream Codes kaynaklarında seçilen bölüm anında otomatik oynatılır.',
+        badge: 'Düzeltme'
+      },
+      {
+        type: 'feature',
+        title: '5 Saniyelik Geri Sayımlı Dizi & Film Bitiş Ekranı',
+        description: 'Dizi bölümü bittiğinde 5 saniyelik geri sayım ile sonraki bölüme otomatik geçiş, iptal, bölümler ve tekrar izle seçenekleri eklendi. Filmlerde yalnızca tekrar izle ve kapat ekranı çıkar.',
+        badge: 'Yeni'
+      },
+      {
+        type: 'improvement',
+        title: 'İzleme Geçmişinden Bölüm Listesi Desteği',
+        description: 'Ana sayfadaki "Devam Et" veya "Tekrar İzle" ekranından açılan dizilerde de bölüm listesi arka planda otomatik yüklenir.',
+        badge: 'İyileştirme'
+      },
+      {
+        type: 'fix',
+        title: 'Film & Canlı TV Tip İzolasyonu',
+        description: 'Filmlerde ve Canlı TV kanallarında kesinlikle bölüm listesi veya dizi bitiş ekranı görünmemesi garanti altına alındı.',
+        badge: 'Kararlılık'
+      }
+    ]
+  },
+  {
     version: '1.0.6',
     title: 'Dikey Sinematik Afişler & Hızlı Güncelleme Butonları',
     releaseDate: '26 Ağustos 2026',
-    isLatest: true,
     highlightText: 'Bu güncellemede izleme geçmişine dikey 2:3 sinematik afiş standardı, her sayfadan erişilebilen üst menü hızlı güncelleme butonu ve yerel veritabanı iyileştirmeleri eklendi.',
     changes: [
       {

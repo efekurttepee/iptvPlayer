@@ -260,6 +260,30 @@ export const App: React.FC = () => {
       seasonNum: item.seasonNum,
       episodeNum: item.episodeNum,
     });
+
+    // Arka planda dizi bölümlerini çekerek "Bölümler" çekmecesini ve sonraki bölüm geçişini aktifleştir
+    if (item.type === 'episode' && item.seriesId && apiClient) {
+      const targetId = item.id;
+      const targetSeason = String(item.seasonNum || 1);
+      apiClient
+        .getSeriesInfo(item.seriesId)
+        .then((detail) => {
+          if (!detail?.episodes) return;
+          const seasonEpisodes =
+            detail.episodes[targetSeason] || Object.values(detail.episodes)[0] || [];
+          if (seasonEpisodes.length === 0) return;
+
+          setActivePlayingItem((prev) => {
+            if (!prev || prev.id !== targetId || (prev.allEpisodes && prev.allEpisodes.length > 0)) {
+              return prev;
+            }
+            return { ...prev, allEpisodes: seasonEpisodes };
+          });
+        })
+        .catch((err) => {
+          console.warn('Background episode fetch failed:', err);
+        });
+    }
   };
 
   return (
@@ -393,17 +417,27 @@ export const App: React.FC = () => {
           }}
           onSelectChannel={(ch) => handlePlayLiveStream(ch)}
           onSelectNextEpisode={(ep) => {
-            if (activePlayingItem.seriesId && apiClient) {
-              const url = apiClient.getEpisodeStreamUrl(ep.id, ep.container_extension || 'mp4');
-              setActivePlayingItem({
-                ...activePlayingItem,
-                id: `series_${activePlayingItem.seriesId}_s${activePlayingItem.seasonNum}_e${ep.episode_num}`,
-                streamId: ep.id,
-                title: activePlayingItem.title,
-                subTitle: `${activePlayingItem.seasonNum}. Sezon ${ep.episode_num}. Bölüm: ${ep.title}`,
-                url,
-              });
-            }
+            if (!activePlayingItem) return;
+            const raw =
+              ep.direct_source ||
+              (apiClient
+                ? apiClient.getEpisodeStreamUrl(ep.id, ep.container_extension || 'mp4')
+                : '');
+            if (!raw) return;
+
+            const url = ensureStreamUrl(raw);
+            const nextSeason = ep.season || activePlayingItem.seasonNum || 1;
+            setActivePlayingItem({
+              ...activePlayingItem,
+              id: `series_${activePlayingItem.seriesId}_s${nextSeason}_e${ep.episode_num}`,
+              streamId: ep.id,
+              title: activePlayingItem.title,
+              subTitle: `${nextSeason}. Sezon ${ep.episode_num}. Bölüm: ${ep.title}`,
+              url,
+              extension: ep.container_extension,
+              seasonNum: nextSeason,
+              episodeNum: ep.episode_num,
+            });
           }}
         />
       )}
